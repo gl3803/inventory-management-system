@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前端按钮UI交互测试</title>
+    <link rel="stylesheet" href="css/main.css">
+    <style>
+        .test-container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 30px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        .test-section h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .test-result {
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .loading {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+        }
+        .data-display {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .form-test {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .response-time {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🎯 前端按钮UI交互测试</h1>
+        <p class="info">此页面用于测试前端按钮点击后的API响应和数据返回情况。</p>
+
+        <!-- 仪表盘测试 -->
+        <div class="test-section">
+            <h3>📊 仪表盘刷新按钮测试</h3>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="testDashboardRefresh()">刷新仪表盘数据</button>
+                <button class="btn btn-secondary" onclick="clearResult('dashboard')">清除结果</button>
+            </div>
+            <div id="dashboard-result" class="test-result info">点击按钮开始测试...</div>
+            <div id="dashboard-stats" class="stats-grid" style="display: none;">
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-products">0</div>
+                    <div>产品总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-categories">0</div>
+                    <div>分类总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-suppliers">0</div>
+                    <div>供应商总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="stat-value">¥0</div>
+                    <div>库存总价值</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 产品搜索测试 -->
+        <div class="test-section">
+            <h3>🔍 产品搜索按钮测试</h3>
+            <div class="button-group">
+                <input type="text" id="search-input" placeholder="输入搜索关键词..." style="flex: 1; padding: 8px;">
+                <button class="btn btn-primary" onclick="testProductSearch()">搜索</button>
+                <button class="btn btn-secondary" onclick="clearResult('search')">清除结果</button>
+            </div>
+            <div id="search-result" class="test-result info">输入关键词并点击搜索...</div>
+            <div id="search-results" style="display: none;">
+                <h4>搜索结果:</h4>
+                <div id="search-list"></div>
+            </div>
+        </div>
+
+        <!-- 产品筛选测试 -->
+        <div class="test-section">
+            <h3>🏷️ 产品筛选按钮测试</h3>
+            <div class="button-group">
+                <select id="category-filter" style="padding: 8px;">
+                    <option value="">所有分类</option>
+                    <option value="1">电子产品</option>
+                    <option value="2">办公用品</option>
+                    <option value="3">日用品</option>
+                    <option value="4">其他</option>
+                </select>
+                <select id="stock-filter" style="padding: 8px;">
+                    <option value="">所有库存状态</option>
+                    <option value="in_stock">库存充足</option>
+                    <option value="low_stock">库存不足</option>
+                    <option value="out_of_stock">缺货</option>
+                </select>
+                <button class="btn btn-primary" onclick="testProductFilter()">应用筛选</button>
+                <button class="btn btn-secondary" onclick="clearResult('filter')">清除结果</button>
+            </div>
+            <div id="filter-result" class="test-result info">选择筛选条件并点击应用...</div>
+            <div id="filter-results" style="display: none;">
+                <h4>筛选结果:</h4>
+                <div id="filter-list"></div>
+            </div>
+        </div>
+
+        <!-- 新增产品测试 -->
+        <div class="test-section">
+            <h3>➕ 新增产品按钮测试</h3>
+            <div class="form-test">
+                <div class="form-group">
+                    <label for="new-product-code">产品编号*:</label>
+                    <input type="text" id="new-product-code" placeholder="例如: TEST001" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-product-name">产品名称*:</label>
+                    <input type="text" id="new-product-name" placeholder="例如: 测试产品" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-purchase-price">进货价*:</label>
+                    <input type="number" id="new-purchase-price" placeholder="例如: 50.00" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-retail-price">建议零售价*:</label>
+                    <input type="number" id="new-retail-price" placeholder="例如: 75.00" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-stock">当前库存:</label>
+                    <input type="number" id="new-stock" placeholder="例如: 100" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="new-min-stock">最小库存:</label>
+                    <input type="number" id="new-min-stock" placeholder="例如: 10" value="10">
+                </div>
+                <div class="form-group">
+                    <label for="new-description">产品描述:</label>
+                    <textarea id="new-description" placeholder="产品详细描述..." rows="3"></textarea>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="testCreateProduct()">创建产品</button>
+                    <button class="btn btn-secondary" onclick="fillTestData()">填充测试数据</button>
+                    <button class="btn btn-secondary" onclick="clearResult('create')">清除结果</button>
+                </div>
+            </div>
+            <div id="create-result" class="test-result info">填写表单并点击创建产品...</div>
+        </div>
+
+        <!-- 产品操作测试 -->
+        <div class="test-section">
+            <h3>✏️ 产品编辑/删除测试</h3>
+            <div class="button-group">
+                <select id="product-select" style="padding: 8px; min-width: 200px;">
+                    <option value="">选择一个产品...</option>
+                </select>
+                <button class="btn btn-secondary" onclick="testEditProduct()">编辑产品</button>
+                <button class="btn btn-danger" onclick="testDeleteProduct()">删除产品</button>
+                <button class="btn btn-secondary" onclick="loadProductList()">刷新产品列表</button>
+            </div>
+            <div id="operation-result" class="test-result info">选择产品并选择操作...</div>
+        </div>
+
+        <!-- 分页测试 -->
+        <div class="test-section">
+            <h3>📄 分页按钮测试</h3>
+            <div class="button-group">
+                <label>每页显示:</label>
+                <select id="page-size" style="padding: 8px;">
+                    <option value="2">2条</option>
+                    <option value="3" selected>3条</option>
+                    <option value="5">5条</option>
+                    <option value="10">10条</option>
+                </select>
+                <button class="btn btn-primary" onclick="testPagination(1)">第1页</button>
+                <button class="btn btn-primary" onclick="testPagination(2)">第2页</button>
+                <button class="btn btn-secondary" onclick="clearResult('pagination')">清除结果</button>
+            </div>
+            <div id="pagination-result" class="test-result info">点击页码测试分页...</div>
+            <div id="pagination-info" style="display: none;" class="data-display">
+                <div id="pagination-details"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/v1';
+
+        // 工具函数
+        function showResult(containerId, message, type = 'info', responseTime = null) {
+            const container = document.getElementById(containerId);
+            container.className = `test-result ${type}`;
+            let content = message;
+            if (responseTime) {
+                content += `\n⏱️ 响应时间: ${responseTime}ms`;
+            }
+            container.textContent = content;
+        }
+
+        function clearResult(containerId) {
+            const container = document.getElementById(containerId);
+            container.className = 'test-result info';
+            container.textContent = '测试已清除，点击按钮重新开始...';
+        }
+
+        function formatResponseTime(startTime) {
+            return (Date.now() - startTime).toFixed(0);
+        }
+
+        async function makeAPICall(url, options = {}) {
+            const startTime = Date.now();
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                const responseTime = formatResponseTime(startTime);
+                const data = await response.json();
+
+                return {
+                    success: response.ok,
+                    status: response.status,
+                    data: data,
+                    responseTime: responseTime
+                };
+            } catch (error) {
+                return {
+                    success: false,
+                    error: error.message,
+                    responseTime: formatResponseTime(startTime)
+                };
+            }
+        }
+
+        // 仪表盘测试
+        async function testDashboardRefresh() {
+            showResult('dashboard-result', '正在刷新仪表盘数据...', 'loading');
+
+            const result = await makeAPICall(`${API_BASE}/dashboard/stats`);
+
+            if (result.success) {
+                const data = result.data;
+                let message = `✅ 仪表盘数据获取成功！\n\n`;
+                message += `📊 数据概览:\n`;
+                message += `- 产品总数: ${data.total_products}\n`;
+                message += `- 分类总数: ${data.total_categories}\n`;
+                message += `- 供应商总数: ${data.total_suppliers}\n`;
+                message += `- 低库存产品: ${data.low_stock_count}\n`;
+                message += `- 缺货产品: ${data.out_of_stock_count}\n`;
+                message += `- 库存总价值: ¥${data.total_inventory_value}\n`;
+                message += `- 最近交易: ${data.recent_transactions ? data.recent_transactions.length : 0} 条`;
+
+                showResult('dashboard-result', message, 'success', result.responseTime);
+
+                // 更新统计卡片
+                document.getElementById('dashboard-stats').style.display = 'grid';
+                document.getElementById('stat-products').textContent = data.total_products;
+                document.getElementById('stat-categories').textContent = data.total_categories;
+                document.getElementById('stat-suppliers').textContent = data.total_suppliers;
+                document.getElementById('stat-value').textContent = `¥${data.total_inventory_value.toFixed(2)}`;
+            } else {
+                showResult('dashboard-result', `❌ 仪表盘数据获取失败: ${result.error || 'HTTP ' + result.status}`, 'error', result.responseTime);
+            }
+        }
+
+        // 产品搜索测试
+        async function testProductSearch() {
+            const searchTerm = document.getElementById('search-input').value.trim();
+            if (!searchTerm) {
+                showResult('search-result', '请输入搜索关键词', 'error');
+                return;
+            }
+
+            showResult('search-result', `正在搜索: "${searchTerm}"...`, 'loading');
+
+            const result = await makeAPICall(`${API_BASE}/products/?search=${encodeURIComponent(searchTerm)}`);
+
+            if (result.success) {
+                const data = result.data;
+                let message = `✅ 搜索完成！找到 ${data.total} 个匹配产品\n\n`;
+                message += `📋 搜索结果详情:\n`;
+                message += `- 当前页: ${data.page}/${data.pages}\n`;
+                message += `- 每页显示: ${data.size} 条\n`;
+                message += `- 总记录数: ${data.total} 条`;
+
+                if (data.items && data.items.length > 0) {
+                    message += `\n\n📦 匹配产品:\n`;
+                    data.items.forEach((product, index) => {
+                        message += `${index + 1}. ${product.name} (${product.product_code})\n`;
+                        message += `   库存: ${product.current_stock} | 价格: ¥${product.suggested_retail_price}\n`;
+                    });
+                }
+
+                showResult('search-result', message, 'success', result.responseTime);
+
+                // 显示搜索结果列表
+                document.getElementById('search-results').style.display = 'block';
+                const searchList = document.getElementById('search-list');
+                if (data.items && data.items.length > 0) {
+                    searchList.innerHTML = data.items.map(product => `
+                        <div class="data-display">
+                            <strong>${product.name}</strong> (${product.product_code})<br>
+                            库存: ${product.current_stock} | 价格: ¥${product.suggested_retail_price}<br>
+                            分类: ${product.category_name || '未设置'} | 供应商: ${product.supplier_name || '未设置'}
+                        </div>
+                    `).join('');
+                } else {
+                    searchList.innerHTML = '<div class="data-display">没有找到匹配的产品</div>';
+                }
+            } else {
+                showResult('search-result', `❌ 搜索失败: ${result.error || 'HTTP ' + result.status}`, 'error', result.responseTime);
+                document.getElementById('search-results').style.display = 'none';
+            }
+        }
+
+        // 产品筛选测试
+        async function testProductFilter() {
+            const categoryId = document.getElementById('category-filter').value;
+            const stockStatus = document.getElementById('stock-filter').value;
+
+            showResult('filter-result', '正在应用筛选条件...', 'loading');
+
+            const params = new URLSearchParams();
+            if (categoryId) params.append('category_id', categoryId);
+            if (stockStatus) params.append('stock_status', stockStatus);
+
+            const result = await makeAPICall(`${API_BASE}/products/?${params.toString()}`);
+
+            if (result.success) {
+                const data = result.data;
+                let message = `✅ 筛选完成！找到 ${data.total} 个产品\n\n`;
+                message += `📋 筛选条件:\n`;
+                if (categoryId) message += `- 分类ID: ${categoryId}\n`;
+                if (stockStatus) message += `- 库存状态: ${stockStatus}\n`;
+                if (!categoryId && !stockStatus) message += `- 无筛选条件（显示所有产品）\n`;
+
+                message += `\n📊 筛选结果:\n`;
+                message += `- 匹配产品: ${data.total} 个\n`;
+                message += `- 当前页: ${data.page}/${data.pages}`;
+
+                if (data.items && data.items.length > 0) {
+                    message += `\n\n📦 筛选结果:\n`;
+                    data.items.forEach((product, index) => {
+                        message += `${index + 1}. ${product.name} (${product.product_code})\n`;
+                        message += `   库存: ${product.current_stock}/${product.minimum_stock} | 状态: `;
+                        if (product.current_stock === 0) {
+                            message += '缺货\n';
+                        } else if (product.current_stock <= product.minimum_stock) {
+                            message += '库存不足\n';
+                        } else {
+                            message += '库存充足\n';
+                        }
+                    });
+                }
+
+                showResult('filter-result', message, 'success', result.responseTime);
+
+                // 显示筛选结果列表
+                document.getElementById('filter-results').style.display = 'block';
+                const filterList = document.getElementById('filter-list');
+                if (data.items && data.items.length > 0) {
+                    filterList.innerHTML = data.items.map(product => {
+                        let stockStatus = '';
+                        if (product.current_stock === 0) {
+                            stockStatus = '<span style="color: red;">缺货</span>';
+                        } else if (product.current_stock <= product.minimum_stock) {
+                            stockStatus = '<span style="color: orange;">库存不足</span>';
+                        } else {
+                            stockStatus = '<span style="color: green;">库存充足</span>';
+                        }
+
+                        return `
+                            <div class="data-display">
+                                <strong>${product.name}</strong> (${product.product_code})<br>
+                                库存: ${product.current_stock}/${product.minimum_stock} | 状态: ${stockStatus}<br>
+                                分类: ${product.category_name || '未设置'} | 价格: ¥${product.suggested_retail_price}
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    filterList.innerHTML = '<div class="data-display">没有符合筛选条件的产品</div>';
+                }
+            } else {
+                showResult('filter-result', `❌ 筛选失败: ${result.error || 'HTTP ' + result.status}`, 'error', result.responseTime);
+                document.getElementById('filter-results').style.display = 'none';
+            }
+        }
+
+        // 新增产品测试
+        function fillTestData() {
+            const timestamp = Date.now();
+            document.getElementById('new-product-code').value = `UI_TEST_${timestamp}`;
+            document.getElementById('new-product-name').value = 'UI按钮测试产品';
+            document.getElementById('new-purchase-price').value = '55.55';
+            document.getElementById('new-retail-price').value = '88.88';
+            document.getElementById('new-stock').value = '15';
+            document.getElementById('new-min-stock').value = '5';
+            document.getElementById('new-description').value = '通过UI按钮测试创建的产品';
+        }
+
+        async function testCreateProduct() {
+            const productData = {
+                product_code: document.getElementById('new-product-code').value.trim(),
+                name: document.getElementById('new-product-name').value.trim(),
+                description: document.getElementById('new-description').value.trim(),
+                purchase_price: parseFloat(document.getElementById('new-purchase-price').value),
+                suggested_retail_price: parseFloat(document.getElementById('new-retail-price').value),
+                current_stock: parseInt(document.getElementById('new-stock').value) || 0,
+                minimum_stock: parseInt(document.getElementById('new-min-stock').value) || 10
+            };
+
+            // 验证必填字段
+            if (!productData.product_code || !productData.name || !productData.purchase_price || !productData.suggested_retail_price) {
+                showResult('create-result', '❌ 请填写所有必填字段（产品编号、名称、进货价、建议零售价）', 'error');
+                return;
+            }
+
+            showResult('create-result', '正在创建产品...', 'loading');
+
+            const result = await makeAPICall(`${API_BASE}/products/`, {
+                method: 'POST',
+                body: JSON.stringify(productData)
+            });
+
+            if (result.success) {
+                const createdProduct = result.data;
+                let message = `✅ 产品创建成功！\n\n`;
+                message += `📋 创建的产品信息:\n`;
+                message += `- 产品ID: ${createdProduct.id}\n`;
+                message += `- 产品编号: ${createdProduct.product_code}\n`;
+                message += `- 产品名称: ${createdProduct.name}\n`;
+                message += `- 进货价: ¥${createdProduct.purchase_price}\n`;
+                message += `- 建议零售价: ¥${createdProduct.suggested_retail_price}\n`;
+                message += `- 当前库存: ${createdProduct.current_stock}\n`;
+                message += `- 最小库存: ${createdProduct.minimum_stock}\n`;
+                message += `- 分类: ${createdProduct.category_name || '未设置'}\n`;
+                message += `- 供应商: ${createdProduct.supplier_name || '未设置'}`;
+
+                showResult('create-result', message, 'success', result.responseTime);
+
+                // 清空表单
+                document.getElementById('new-product-code').value = '';
+                document.getElementById('new-product-name').value = '';
+                document.getElementById('new-purchase-price').value = '';
+                document.getElementById('new-retail-price').value = '';
+                document.getElementById('new-stock').value = '0';
+                document.getElementById('new-min-stock').value = '10';
+                document.getElementById('new-description').value = '';
+
+                // 刷新产品列表
+                loadProductList();
+            } else {
+                showResult('create-result', `❌ 产品创建失败: ${result.error || result.data?.detail || 'HTTP ' + result.status}`, 'error', result.responseTime);
+            }
+        }
+
+        // 加载产品列表
+        async function loadProductList() {
+            const result = await makeAPICall(`${API_BASE}/products/`);
+            if (result.success) {
+                const select = document.getElementById('product-select');
+                select.innerHTML = '<option value="">选择一个产品...</option>';
+                result.data.items.forEach(product => {
+                    const option = document.createElement('option');
+                    option.value = product.id;
+                    option.textContent = `${product.name} (${product.product_code})`;
+                    select.appendChild(option);
+                });
+            }
+        }
+
+        // 编辑产品测试
+        async function testEditProduct() {
+            const productId = document.getElementById('product-select').value;
+            if (!productId) {
+                showResult('operation-result', '请先选择一个产品', 'error');
+                return;
+            }
+
+            showResult('operation-result', `正在获取产品 ID: ${productId} 的信息...`, 'loading');
+
+            const result = await makeAPICall(`${API_BASE}/products/${productId}`);
+
+            if (result.success) {
+                const product = result.data;
+                let message = `✅ 产品信息获取成功！\n\n`;
+                message += `📋 产品详情:\n`;
+                message += `- 产品ID: ${product.id}\n`;
+                message += `- 产品编号: ${product.product_code}\n`;
+                message += `- 产品名称: ${product.name}\n`;
+                message += `- 进货价: ¥${product.purchase_price}\n`;
+                message += `- 建议零售价: ¥${product.suggested_retail_price}\n`;
+                message += `- 当前库存: ${product.current_stock}\n`;
+                message += `- 最小库存: ${product.minimum_stock}\n`;
+                message += `- 位置: ${product.location || '未设置'}\n`;
+                message += `- 描述: ${product.description || '无'}`;
+
+                message += `\n\n💡 在实际应用中，这里会打开编辑表单，用户可以修改产品信息。`;
+
+                showResult('operation-result', message, 'success', result.responseTime);
+            } else {
+                showResult('operation-result', `❌ 获取产品信息失败: ${result.error || 'HTTP ' + result.status}`, 'error', result.responseTime);
+            }
+        }
+
+        // 删除产品测试
+        async function testDeleteProduct() {
+            const productId = document.getElementById('product-select').value;
+            if (!productId) {
+                showResult('operation-result', '请先选择一个产品', 'error');
+                return;
+            }
+
+            const productName = document.getElementById('product-select').selectedOptions[0].text;
+
+            if (!confirm(`确定要删除产品 "${productName}" 吗？此操作不可撤销。`)) {
+                return;
+            }
+
+            showResult('operation-result', `正在删除产品 ID: ${productId}...`, 'loading');
+
+            const result = await makeAPICall(`${API_BASE}/products/${productId}`, {
+                method: 'DELETE'
+            });
+
+            if (result.success) {
+                let message = `✅ 产品删除成功！\n\n`;
+                message += `📋 删除结果:\n`;
+                message += `${result.data.message}`;
+
+                showResult('operation-result', message, 'success', result.responseTime);
+
+                // 刷新产品列表
+                loadProductList();
+            } else {
+                showResult('operation-result', `❌ 产品删除失败: ${result.error || result.data?.detail || 'HTTP ' + result.status}`, 'error', result.responseTime);
+            }
+        }
+
+        // 分页测试
+        async function testPagination(page) {
+            const pageSize = document.getElementById('page-size').value;
+
+            showResult('pagination-result', `正在加载第 ${page} 页数据 (每页 ${pageSize} 条)...`, 'loading');
+
+            const result = await makeAPICall(`${API_BASE}/products/?page=${page}&size=${pageSize}`);
+
+            if (result.success) {
+                const data = result.data;
+                let message = `✅ 分页数据加载成功！\n\n`;
+                message += `📊 分页信息:\n`;
+                message += `- 当前页: ${data.page}/${data.pages}\n`;
+                message += `- 每页显示: ${data.size} 条\n`;
+                message += `- 总记录数: ${data.total} 条\n`;
+                message += `- 本页显示: ${data.items.length} 条`;
+
+                if (data.items && data.items.length > 0) {
+                    message += `\n\n📦 本页产品:\n`;
+                    data.items.forEach((product, index) => {
+                        message += `${index + 1}. ${product.name} (${product.product_code}) - 库存: ${product.current_stock}\n`;
+                    });
+                }
+
+                showResult('pagination-result', message, 'success', result.responseTime);
+
+                // 显示分页详情
+                document.getElementById('pagination-info').style.display = 'block';
+                document.getElementById('pagination-details').innerHTML = `
+                    <h4>分页详情:</h4>
+                    <p><strong>总产品数:</strong> ${data.total}</p>
+                    <p><strong>总页数:</strong> ${data.pages}</p>
+                    <p><strong>当前页:</strong> ${data.page}</p>
+                    <p><strong>每页显示:</strong> ${data.size}</p>
+                    <p><strong>本页实际显示:</strong> ${data.items.length}</p>
+                    ${data.page > 1 ? `<p><strong>上一页:</strong> 第 ${data.page - 1} 页</p>` : ''}
+                    ${data.page < data.pages ? `<p><strong>下一页:</strong> 第 ${data.page + 1} 页</p>` : ''}
+                `;
+            } else {
+                showResult('pagination-result', `❌ 分页数据加载失败: ${result.error || 'HTTP ' + result.status}`, 'error', result.responseTime);
+                document.getElementById('pagination-info').style.display = 'none';
+            }
+        }
+
+        // 页面加载时初始化
+        window.onload = function() {
+            loadProductList();
+
+            // 为搜索框添加回车键支持
+            document.getElementById('search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    testProductSearch();
+                }
+            });
+
+            console.log('🎯 前端按钮UI交互测试页面已加载');
+            console.log('💡 提示: 打开浏览器开发者工具查看详细的API调用日志');
+        };
+    </script>
+</body>
+</html>

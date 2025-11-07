@@ -1,50 +1,98 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+同步影响报告:
+版本变更: 0.0.0 → 1.0.0 (初始制定)
+修改原则: 无 (新建文档)
+新增章节:
+- 代码质量原则
+- 测试标准原则
+- 用户体验一致性原则
+- 性能要求原则
+- 开发工作流程
+- 质量门禁
 
-## Core Principles
+待更新模板:
+⚠ .specify/templates/plan-template.md - 需要添加中文质量检查对齐
+⚠ .specify/templates/spec-template.md - 需要对齐中文需求和测试标准
+⚠ .specify/templates/tasks-template.md - 需要反映中文质量驱动的任务类型
+⚠ .specify/templates/checklist-template.md - 需要更新中文原则对齐
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+TODO项目: 无
+-->
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+# 库存管理系统宪章
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+## 核心原则
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### 一、代码质量原则 (不可协商)
+所有代码必须遵循最高质量标准：代码必须清晰可读、自文档化、遵循统一编码规范；每个函数必须有明确的单一职责；代码审查必须通过至少两名资深开发者审核；禁止任何技术债务累积，发现后必须立即解决。
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+**理由**: 高质量代码是系统可维护性和团队协作的基础，减少长期维护成本和bug风险。
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### 二、测试标准原则 (不可协商)
+测试驱动开发(TDD)强制执行：先编写测试→用户验证→测试失败→然后实现；每个功能必须有单元测试(覆盖率≥90%)、集成测试和端到端测试；所有测试必须使用中文编写描述和断言消息；性能测试必须在每个迭代中执行；回归测试套件必须在每次提交时运行。
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+**理由**: 全面测试确保系统稳定性和功能正确性，中文测试文档便于团队理解和维护。
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### 三、用户体验一致性原则 (不可协商)
+所有用户界面必须遵循统一设计系统；交互行为必须保持一致性；错误消息必须使用中文且清晰易懂；响应时间必须≤2秒；所有用户操作必须提供即时反馈；支持无障碍访问标准；多语言支持以中文为主。
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**理由**: 一致的用户体验提升用户满意度和使用效率，降低学习成本。
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+### 四、性能要求原则 (不可协商)
+系统响应时间必须≤2秒(95%请求)；数据库查询优化，单次查询≤100ms；内存使用效率监控，禁止内存泄漏；并发处理能力必须支持1000+用户；前端资源优化，首屏加载≤3秒；缓存策略必须合理配置；性能监控和报警系统必须完备。
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+**理由**: 优秀的性能是用户体验的基础，直接影响系统可用性和业务效率。
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+## 开发工作流程
+
+### 代码审查流程
+- 所有代码变更必须通过Pull Request流程
+- 审查者必须检查代码质量、测试覆盖率和性能影响
+- 自动化检查必须全部通过：代码格式、静态分析、安全扫描
+- 变更必须更新相关中文文档和注释
+
+### 测试流程
+- 单元测试：开发者在本地运行，覆盖率≥90%
+- 集成测试：CI环境自动运行，验证组件间协作
+- 性能测试：每个Sprint执行，验证性能指标
+- 用户验收测试：产品负责人验证功能完整性
+
+### 部署流程
+- 部署必须分环境进行：开发→测试→预生产→生产
+- 每个部署必须有回滚计划
+- 生产部署必须获得技术负责人审批
+- 部署后必须监控系统健康状态
+
+## 质量门禁
+
+### 代码质量门禁
+- 代码覆盖率必须≥90%
+- 静态代码分析必须0 critical问题
+- 代码复杂度必须≤10(圈复杂度)
+- 代码重复率必须≤3%
+
+### 性能门禁
+- API响应时间必须≤2秒
+- 页面加载时间必须≤3秒
+- 数据库查询时间必须≤100ms
+- 系统可用性必须≥99.9%
+
+### 用户体验门禁
+- 错误率必须≤0.1%
+- 用户操作成功率必须≥99%
+- 界面响应时间必须≤200ms
+- 无障碍访问合规度必须100%
+
+## 治理规则
+
+本宪章是项目的最高权威文档，优先级高于所有其他开发规范和实践。宪章修正需要以下流程：
+
+1. 提案：任何团队成员可以提出修正建议
+2. 讨论：团队会议讨论修正影响
+3. 投票：2/3多数通过才能修正
+4. 文档化：更新宪章版本和修订日志
+5. 沟通：通知所有相关方修正内容
+
+所有代码审查、架构决策和技术选型都必须验证是否符合本宪章原则。复杂的技术决策必须提供详细的理由文档，说明如何符合宪章要求。
+
+**版本**: 1.0.0 | **制定**: 2025-11-06 | **最后修订**: 2025-11-06

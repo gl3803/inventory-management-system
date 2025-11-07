@@ -1,0 +1,48 @@
+{
+  "name": "inventory-management-frontend",
+  "version": "1.0.0",
+  "description": "库存管理系统前端",
+  "main": "src/index.html",
+  "scripts": {
+    "lint": "eslint src/js/**/*.js",
+    "lint:fix": "eslint src/js/**/*.js --fix",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "serve": "python -m http.server 3000",
+    "dev": "python -m http.server 3000"
+  },
+  "keywords": [
+    "inventory",
+    "management",
+    "frontend",
+    "javascript"
+  ],
+  "author": "开发团队",
+  "license": "MIT",
+  "devDependencies": {
+    "eslint": "^8.54.0",
+    "eslint-config-standard": "^17.1.0",
+    "prettier": "^3.1.0"
+  },
+  "eslintConfig": {
+    "env": {
+      "browser": true,
+      "es2021": true
+    },
+    "extends": "eslint:recommended",
+    "parserOptions": {
+      "ecmaVersion": "latest",
+      "sourceType": "module"
+    },
+    "globals": {
+      "fetch": "readonly",
+      "alert": "readonly",
+      "confirm": "readonly"
+    },
+    "rules": {
+      "no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+      "no-console": "warn",
+      "semi": ["error", "always"],
+      "quotes": ["error", "single"]
+    }
+  }
+}

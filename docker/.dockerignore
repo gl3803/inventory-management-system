@@ -1,0 +1,68 @@
+# Git相关
+.git
+.gitignore
+
+# Python相关
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+env
+pip-log.txt
+pip-delete-this-directory.txt
+.tox
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.git
+.mypy_cache
+.pytest_cache
+.hypothesis
+
+# 虚拟环境
+venv/
+env/
+ENV/
+
+# IDE相关
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 操作系统相关
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时文件
+*.tmp
+*.temp
+*.bak
+*.backup
+
+# 文档和测试文件
+*.md
+test-*.py
+*test*.html
+test-ui-buttons.html
+前端按钮交互测试报告.md
+项目清理报告.md
+日志显示使用指南.md
+
+# Docker相关
+Dockerfile*
+docker-compose*.yml
+.dockerignore
+
+# 不必要的目录
+docs/
+specs/
+.scripts/
+.claude/

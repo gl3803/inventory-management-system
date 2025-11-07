@@ -1,0 +1,859 @@
+openapi: 3.0.0
+info:
+  title: 库存管理系统API
+  description: |
+    库存管理系统的RESTful API，提供产品、分类、供应商的增删改查功能，以及搜索和仪表盘数据。
+    所有API响应和请求都使用中文，数据存储在本地SQLite数据库中。
+  version: 1.0.0
+  contact:
+    name: 库存管理系统开发团队
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:8000
+    description: 本地开发服务器
+
+paths:
+  # 产品管理
+  /api/v1/products:
+    get:
+      summary: 获取产品列表
+      description: 分页获取产品列表，支持搜索和筛选
+      parameters:
+        - name: page
+          in: query
+          description: 页码，从1开始
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: size
+          in: query
+          description: 每页数量，最大100
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: search
+          in: query
+          description: 搜索关键词（产品编号或名称）
+          required: false
+          schema:
+            type: string
+        - name: category_id
+          in: query
+          description: 分类ID筛选
+          required: false
+          schema:
+            type: integer
+        - name: supplier_id
+          in: query
+          description: 供应商ID筛选
+          required: false
+          schema:
+            type: integer
+        - name: stock_status
+          in: query
+          description: 库存状态: in_stock(有库存), low_stock(库存不足), out_of_stock(缺货)
+          required: false
+          schema:
+            type: string
+            enum: [in_stock, low_stock, out_of_stock]
+      responses:
+        '200':
+          description: 成功返回产品列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  total:
+                    type: integer
+                    description: 总记录数
+                  page:
+                    type: integer
+                    description: 当前页码
+                  size:
+                    type: integer
+                    description: 每页数量
+                  pages:
+                    type: integer
+                    description: 总页数
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: 创建新产品
+      description: 创建新的库存产品
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreate'
+      responses:
+        '201':
+          description: 产品创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          description: 数据验证失败
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/products/{product_id}:
+    get:
+      summary: 获取产品详情
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          description: 产品ID
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 成功返回产品详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    put:
+      summary: 更新产品信息
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          description: 产品ID
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductUpdate'
+      responses:
+        '200':
+          description: 产品更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: 数据验证失败
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    delete:
+      summary: 删除产品
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          description: 产品ID
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: 产品删除成功
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '400':
+          description: 产品仍有库存，无法删除
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/products/search:
+    get:
+      summary: 高级产品搜索
+      description: 支持多字段组合搜索
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: 搜索查询
+          schema:
+            type: string
+        - name: fields
+          in: query
+          description: 搜索字段，默认搜索名称和编号
+          required: false
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [name, product_code, description, notes]
+        - name: limit
+          in: query
+          description: 结果数量限制，默认50
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 50
+      responses:
+        '200':
+          description: 搜索成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Product'
+                  total:
+                    type: integer
+                    description: 搜索结果总数
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # 分类管理
+  /api/v1/categories:
+    get:
+      summary: 获取分类列表
+      responses:
+        '200':
+          description: 成功返回分类列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: 创建新分类
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryCreate'
+      responses:
+        '201':
+          description: 分类创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          description: 数据验证失败
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /api/v1/categories/{category_id}:
+    get:
+      summary: 获取分类详情
+      parameters:
+        - name: category_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 成功返回分类详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # 供应商管理
+  /api/v1/suppliers:
+    get:
+      summary: 获取供应商列表
+      responses:
+        '200':
+          description: 成功返回供应商列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Supplier'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: 创建新供应商
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupplierCreate'
+      responses:
+        '201':
+          description: 供应商创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Supplier'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          description: 数据验证失败
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # 仪表盘数据
+  /api/v1/dashboard/stats:
+    get:
+      summary: 获取仪表盘统计数据
+      responses:
+        '200':
+          description: 成功返回统计数据
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardStats'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  # 库存变动
+  /api/v1/products/{product_id}/transactions:
+    get:
+      summary: 获取产品库存变动记录
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          description: 页码
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: size
+          in: query
+          description: 每页数量
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: 成功返回变动记录
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/InventoryTransaction'
+                  total:
+                    type: integer
+                  page:
+                    type: integer
+                  size:
+                    type: integer
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: 记录库存变动
+      parameters:
+        - name: product_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionCreate'
+      responses:
+        '201':
+          description: 库存变动记录成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryTransaction'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: 数据验证失败
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  schemas:
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 产品ID
+        product_code:
+          type: string
+          description: 产品编号
+        name:
+          type: string
+          description: 产品名称
+        description:
+          type: string
+          description: 产品描述
+        category:
+          $ref: '#/components/schemas/Category'
+        supplier:
+          $ref: '#/components/schemas/Supplier'
+        purchase_price:
+          type: number
+          format: decimal
+          description: 进货价
+        suggested_retail_price:
+          type: number
+          format: decimal
+          description: 建议售价
+        current_stock:
+          type: integer
+          description: 当前库存
+        minimum_stock:
+          type: integer
+          description: 最低库存
+        location:
+          type: string
+          description: 存储位置
+        notes:
+          type: string
+          description: 备注
+        created_at:
+          type: string
+          format: date-time
+          description: 创建时间
+        updated_at:
+          type: string
+          format: date-time
+          description: 更新时间
+        stock_status:
+          type: string
+          enum: [in_stock, low_stock, out_of_stock]
+          description: 库存状态
+
+    ProductCreate:
+      type: object
+      required:
+        - product_code
+        - name
+        - purchase_price
+        - suggested_retail_price
+      properties:
+        product_code:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: 产品编号，必须唯一
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: 产品名称
+        description:
+          type: string
+          description: 产品描述
+        category_id:
+          type: integer
+          description: 分类ID
+        supplier_id:
+          type: integer
+          description: 供应商ID
+        purchase_price:
+          type: number
+          minimum: 0
+          description: 进货价，必须≥0
+        suggested_retail_price:
+          type: number
+          minimum: 0
+          description: 建议售价，必须≥0
+        current_stock:
+          type: integer
+          minimum: 0
+          default: 0
+          description: 当前库存，必须≥0
+        minimum_stock:
+          type: integer
+          minimum: 0
+          default: 10
+          description: 最低库存，必须≥0
+        location:
+          type: string
+          maxLength: 100
+          description: 存储位置
+        notes:
+          type: string
+          description: 备注
+
+    ProductUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: 产品名称
+        description:
+          type: string
+          description: 产品描述
+        category_id:
+          type: integer
+          description: 分类ID
+        supplier_id:
+          type: integer
+          description: 供应商ID
+        purchase_price:
+          type: number
+          minimum: 0
+          description: 进货价，必须≥0
+        suggested_retail_price:
+          type: number
+          minimum: 0
+          description: 建议售价，必须≥0
+        current_stock:
+          type: integer
+          minimum: 0
+          description: 当前库存，必须≥0
+        minimum_stock:
+          type: integer
+          minimum: 0
+          description: 最低库存，必须≥0
+        location:
+          type: string
+          maxLength: 100
+          description: 存储位置
+        notes:
+          type: string
+          description: 备注
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 分类ID
+        name:
+          type: string
+          description: 分类名称
+        description:
+          type: string
+          description: 分类描述
+        parent_id:
+          type: integer
+          description: 父分类ID
+        created_at:
+          type: string
+          format: date-time
+          description: 创建时间
+        product_count:
+          type: integer
+          description: 该分类下的产品数量
+
+    CategoryCreate:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          description: 分类名称，必须唯一
+        description:
+          type: string
+          description: 分类描述
+        parent_id:
+          type: integer
+          description: 父分类ID
+
+    Supplier:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 供应商ID
+        name:
+          type: string
+          description: 供应商名称
+        contact_person:
+          type: string
+          description: 联系人
+        phone:
+          type: string
+          description: 电话
+        email:
+          type: string
+          description: 邮箱
+        address:
+          type: string
+          description: 地址
+        lead_time:
+          type: integer
+          description: 交货时间(天)
+        notes:
+          type: string
+          description: 备注
+        created_at:
+          type: string
+          format: date-time
+          description: 创建时间
+        product_count:
+          type: integer
+          description: 该供应商的产品数量
+
+    SupplierCreate:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: 供应商名称，必须唯一
+        contact_person:
+          type: string
+          maxLength: 100
+          description: 联系人
+        phone:
+          type: string
+          maxLength: 50
+          description: 电话
+        email:
+          type: string
+          format: email
+          maxLength: 100
+          description: 邮箱
+        address:
+          type: string
+          description: 地址
+        lead_time:
+          type: integer
+          minimum: 0
+          default: 7
+          description: 交货时间(天)，必须≥0
+        notes:
+          type: string
+          description: 备注
+
+    DashboardStats:
+      type: object
+      properties:
+        total_products:
+          type: integer
+          description: 产品总数
+        total_categories:
+          type: integer
+          description: 分类总数
+        total_suppliers:
+          type: integer
+          description: 供应商总数
+        low_stock_count:
+          type: integer
+          description: 库存不足产品数量
+        out_of_stock_count:
+          type: integer
+          description: 缺货产品数量
+        total_inventory_value:
+          type: number
+          format: decimal
+          description: 库存总价值
+        recent_transactions:
+          type: array
+          items:
+            $ref: '#/components/schemas/InventoryTransaction'
+          description: 最近10笔库存变动
+
+    InventoryTransaction:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 交易ID
+        product_id:
+          type: integer
+          description: 产品ID
+        product:
+          $ref: '#/components/schemas/Product'
+        transaction_type:
+          type: string
+          enum: [IN, OUT, ADJUST]
+          description: 变动类型: IN(入库), OUT(出库), ADJUST(调整)
+        quantity:
+          type: integer
+          description: 变动数量
+        reference_number:
+          type: string
+          description: 参考编号
+        reason:
+          type: string
+          description: 变动原因
+        created_at:
+          type: string
+          format: date-time
+          description: 创建时间
+        created_by:
+          type: string
+          description: 操作人
+
+    TransactionCreate:
+      type: object
+      required:
+        - transaction_type
+        - quantity
+        - reason
+      properties:
+        transaction_type:
+          type: string
+          enum: [IN, OUT, ADJUST]
+          description: 变动类型: IN(入库), OUT(出库), ADJUST(调整)
+        quantity:
+          type: integer
+          minimum: 1
+          description: 变动数量，必须>0
+        reference_number:
+          type: string
+          maxLength: 100
+          description: 参考编号
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: 变动原因
+        created_by:
+          type: string
+          maxLength: 100
+          default: "系统用户"
+          description: 操作人
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: 错误消息
+        message:
+          type: string
+          description: 详细错误描述
+        timestamp:
+          type: string
+          format: date-time
+          description: 错误发生时间
+
+    ValidationError:
+      type: object
+      properties:
+        error:
+          type: string
+          description: 验证错误消息
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                description: 验证失败的字段
+              message:
+                type: string
+                description: 具体的验证错误消息
+        timestamp:
+          type: string
+          format: date-time
+          description: 错误发生时间
+
+  responses:
+    BadRequest:
+      description: 请求参数错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: 资源未找到
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalServerError:
+      description: 服务器内部错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+# 全局安全配置
+security: []

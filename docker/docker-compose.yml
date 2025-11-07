@@ -1,0 +1,32 @@
+services:
+  inventory-system:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: inventory-management
+    ports:
+      - "3001:3000"  # 前端端口
+      - "8001:8000"  # 后端API端口
+    volumes:
+      - ./data:/app/data  # 数据持久化
+      - ./logs:/app/logs  # 日志持久化（可选）
+    environment:
+      - DOCKER_ENV=true
+      - PYTHONPATH=/app/backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - inventory-network
+
+networks:
+  inventory-network:
+    driver: bridge
+
+volumes:
+  inventory-data:
+    driver: local

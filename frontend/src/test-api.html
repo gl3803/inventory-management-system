@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API测试页面</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .loading { background-color: #fff3cd; border-color: #ffeaa7; }
+        pre { background: #f8f9fa; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>库存管理系统 - API测试</h1>
+    <div id="api-config" class="test loading">检测API配置...</div>
+    <div id="health-check" class="test loading">等待健康检查...</div>
+    <div id="products-test" class="test loading">等待产品测试...</div>
+
+    <h2>详细信息</h2>
+    <pre id="details"></pre>
+
+    <!-- 引入API配置 -->
+    <script src="js/api-config.js"></script>
+    <script src="js/api.js"></script>
+
+    <script>
+        const details = document.getElementById('details');
+
+        function log(message) {
+            console.log(message);
+            details.textContent += new Date().toLocaleTimeString() + ': ' + message + '\n';
+        }
+
+        function updateElement(id, className, content) {
+            const element = document.getElementById(id);
+            element.className = 'test ' + className;
+            element.innerHTML = content;
+        }
+
+        async function runTests() {
+            // 测试API配置
+            try {
+                const apiURL = apiConfig.getAPIURL();
+                const healthURL = apiConfig.getHealthURL();
+
+                updateElement('api-config', 'success',
+                    `✅ API配置检测成功<br>
+                     API地址: ${apiURL}<br>
+                     健康检查地址: ${healthURL}`);
+
+                log('API配置: ' + JSON.stringify({
+                    apiURL: apiURL,
+                    healthURL: healthURL,
+                    hostname: window.location.hostname,
+                    port: window.location.port
+                }, null, 2));
+
+            } catch (error) {
+                updateElement('api-config', 'error', '❌ API配置失败: ' + error.message);
+                log('API配置错误: ' + error.message);
+                return;
+            }
+
+            // 测试健康检查
+            try {
+                updateElement('health-check', 'loading', '🔍 正在进行健康检查...');
+                log('开始健康检查...');
+
+                const health = await api.healthCheck();
+
+                updateElement('health-check', 'success',
+                    `✅ 健康检查成功<br>
+                     状态: ${health.status}<br>
+                     消息: ${health.message}<br>
+                     版本: ${health.version}`);
+
+                log('健康检查成功: ' + JSON.stringify(health, null, 2));
+
+            } catch (error) {
+                updateElement('health-check', 'error', '❌ 健康检查失败: ' + error.message);
+                log('健康检查失败: ' + error.message);
+                return;
+            }
+
+            // 测试产品API
+            try {
+                updateElement('products-test', 'loading', '🔍 正在测试产品API...');
+                log('开始测试产品API...');
+
+                const products = await api.getProducts();
+
+                updateElement('products-test', 'success',
+                    `✅ 产品API测试成功<br>
+                     找到 ${products.total} 个产品<br>
+                     第一页显示 ${products.items.length} 个产品`);
+
+                log('产品API成功: ' + JSON.stringify({
+                    total: products.total,
+                    firstProduct: products.items[0]
+                }, null, 2));
+
+            } catch (error) {
+                updateElement('products-test', 'error', '❌ 产品API测试失败: ' + error.message);
+                log('产品API失败: ' + error.message);
+            }
+        }
+
+        // 页面加载完成后运行测试
+        document.addEventListener('DOMContentLoaded', runTests);
+    </script>
+</body>
+</html>

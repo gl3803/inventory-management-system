@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>库存管理系统</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+</head>
+<body>
+    <div id="app">
+        <!-- 头部导航 -->
+        <header class="header">
+            <div class="container">
+                <h1 class="logo">
+                    <span class="icon">📦</span>
+                    库存管理系统
+                </h1>
+                <nav class="nav">
+                    <a href="#dashboard" class="nav-link active">仪表盘</a>
+                    <a href="#products" class="nav-link">产品管理</a>
+                    <a href="#categories" class="nav-link">分类管理</a>
+                    <a href="#suppliers" class="nav-link">供应商管理</a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- 主要内容区域 -->
+        <main class="main">
+            <div class="container">
+                <!-- 仪表盘页面 -->
+                <section id="dashboard-page" class="page active">
+                    <h2>库存仪表盘</h2>
+                    <div class="dashboard-stats">
+                        <div class="stat-card">
+                            <h3>产品总数</h3>
+                            <p class="stat-value" id="total-products">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>库存总价值</h3>
+                            <p class="stat-value" id="total-value">¥0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>库存不足</h3>
+                            <p class="stat-value warning" id="low-stock">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>缺货产品</h3>
+                            <p class="stat-value danger" id="out-of-stock">0</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 产品管理页面 -->
+                <section id="products-page" class="page">
+                    <div class="page-header">
+                        <h2>产品管理</h2>
+                        <button class="btn btn-primary" id="add-product-btn">添加产品</button>
+                    </div>
+
+                    <!-- 搜索和筛选 -->
+                    <div class="search-filters">
+                        <input type="text" id="search-input" placeholder="搜索产品名称或编号..." class="search-input">
+                        <select id="category-filter" class="filter-select">
+                            <option value="">所有分类</option>
+                        </select>
+                        <select id="stock-filter" class="filter-select">
+                            <option value="">所有库存状态</option>
+                            <option value="in_stock">有库存</option>
+                            <option value="low_stock">库存不足</option>
+                            <option value="out_of_stock">缺货</option>
+                        </select>
+                    </div>
+
+                    <!-- 产品列表 -->
+                    <div class="table-container">
+                        <table class="products-table">
+                            <thead>
+                                <tr>
+                                    <th>产品编号</th>
+                                    <th>产品名称</th>
+                                    <th>分类</th>
+                                    <th>当前库存</th>
+                                    <th>库存状态</th>
+                                    <th>进货价</th>
+                                    <th>建议售价</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-tbody">
+                                <!-- 产品数据将通过JavaScript动态加载 -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="pagination" id="pagination">
+                        <!-- 分页控件将通过JavaScript动态生成 -->
+                    </div>
+                </section>
+
+                <!-- 分类管理页面 -->
+                <section id="categories-page" class="page">
+                    <div class="page-header">
+                        <h2>分类管理</h2>
+                        <button class="btn btn-primary" id="add-category-btn">添加分类</button>
+                    </div>
+                    <div id="categories-list">
+                        <!-- 分类列表将通过JavaScript动态加载 -->
+                    </div>
+                </section>
+
+                <!-- 供应商管理页面 -->
+                <section id="suppliers-page" class="page">
+                    <div class="page-header">
+                        <h2>供应商管理</h2>
+                        <button class="btn btn-primary" id="add-supplier-btn">添加供应商</button>
+                    </div>
+                    <div id="suppliers-list">
+                        <!-- 供应商列表将通过JavaScript动态加载 -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">添加产品</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- 表单内容将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript文件 -->
+    <script src="js/api-config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
